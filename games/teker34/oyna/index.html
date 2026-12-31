@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#081c2c">
+<title>Teker 34 | Tarayıcıda oyna</title>
+<meta name="description" content="Teker 34 motosiklet oyununun tek oyunculu tarayıcı demosu.">
+<link rel="canonical" href="https://krersnstudio.com/games/teker34/oyna/">
+<link rel="icon" href="simge.png">
+<style>
+html,body{margin:0;height:100%;background:#081c2c;color:#fff;font-family:system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+#oyun{position:fixed;inset:0;width:100%;height:100%;display:block;background:#081c2c;outline:none;touch-action:none}
+#kapi{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:#081c2c;overflow:auto}
+#kapi img{width:112px;height:112px;border-radius:24px}
+h1{margin:0;font-size:34px}
+p{margin:0;max-width:520px;line-height:1.5;color:#c4d6e4}
+button{font-family:inherit;font-weight:700;font-size:22px;line-height:1;padding:18px 44px;border:0;border-radius:14px;background:#ff7a1a;color:#1a0c00;cursor:pointer;touch-action:manipulation}
+button:hover{background:#ff9440}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#cubuk{width:min(420px,80vw);height:10px;border-radius:5px;background:#17364d;overflow:hidden}
+#dolu{width:0;height:100%;background:#ff7a1a}
+[hidden]{display:none!important}
+#hata{color:#ffb4a0}
+#geri{color:#8fc4ea;padding:12px}
+</style>
+</head>
+<body>
+<canvas id="oyun" tabindex="-1"></canvas>
+<main id="kapi">
+  <img src="simge.png" alt="">
+  <h1>Teker 34</h1>
+  <p id="bilgi"></p>
+  <button id="basla"></button>
+  <div id="cubuk" hidden><div id="dolu"></div></div>
+  <p id="durum" role="status" hidden></p>
+  <p id="hata" role="alert" hidden></p>
+  <a id="geri" href="https://krersnstudio.com/games/teker34/"></a>
+</main>
+<script>
+(function () {
+  var en = new URLSearchParams(location.search).get('dil') === 'en' || !/^tr/i.test(navigator.language || 'tr');
+  if (new URLSearchParams(location.search).get('dil') === 'tr') en = false;
+  var Y = en ? { b: 'Play', i: 'Browser demo: single player. Best on a computer with a keyboard. The first launch downloads the game, so use Wi-Fi.', y: 'Downloading', h: 'Starting the game', e: 'The game could not start. Refresh the page or try an up to date Chrome or Edge.', w: 'This browser does not support WebGL 2. Try an up to date Chrome or Edge.' }
+             : { b: 'Oyna', i: 'Tarayıcı demosu: tek oyunculu. En iyi bilgisayarda, klavyeyle oynanır. İlk açılışta oyun indirilir, Wi-Fi kullan.', y: 'İndiriliyor', h: 'Oyun başlatılıyor', e: 'Oyun başlatılamadı. Sayfayı yenile ya da güncel Chrome veya Edge ile dene.', w: 'Bu tarayıcı WebGL 2 desteklemiyor. Güncel Chrome veya Edge ile dene.' };
+  var $ = function (i) { return document.getElementById(i); };
+  document.documentElement.lang = en ? 'en' : 'tr'; $('bilgi').textContent = Y.i; $('basla').textContent = Y.b;
+  $('geri').textContent = en ? 'Back to the Teker 34 page' : 'Teker 34 sayfasına dön'; if (en) $('geri').href += 'en/';
+  function hata(m) { $('cubuk').hidden = $('durum').hidden = true; $('hata').hidden = false; $('hata').textContent = m; }
+  if (!document.createElement('canvas').getContext('webgl2')) { $('basla').hidden = true; hata(Y.w); return; }
+  $('basla').onclick = function () {
+    $('basla').hidden = true; $('cubuk').hidden = $('durum').hidden = false; $('durum').textContent = Y.y;
+    var s = document.createElement('script'); s.src = 'Build/Web.loader.js'; s.onerror = function () { hata(Y.e); };
+    s.onload = function () {
+      createUnityInstance($('oyun'), {
+        arguments: [], dataUrl: 'Build/Web.data.unityweb', frameworkUrl: 'Build/Web.framework.js.unityweb', codeUrl: 'Build/Web.wasm.unityweb',
+        streamingAssetsUrl: 'StreamingAssets', companyName: "Krersn Studio", productName: "Teker 34", productVersion: "0.9.3",
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), showBanner: function (m, t) { if (t === 'error') hata(Y.e); console.log('[T34] ' + m); }
+      }, function (p) { $('dolu').style.width = Math.round(p * 100) + '%'; $('durum').textContent = p < 0.9 ? Y.y + ' %' + Math.round(p / 0.9 * 100) : Y.h; })
+      .then(function (u) { window.unityInstance = u; $('kapi').hidden = true; $('oyun').focus(); })
+      .catch(function (e) { console.error(e); hata(Y.e); });
+    };
+    document.body.appendChild(s);
+  };
+})();
+</script>
+</body>
+</html>
